@@ -8,12 +8,12 @@ import math
 import threading
 import uuid
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -99,6 +99,7 @@ class WarehouseSession:
     map_id: str
     base_map: MapVersion
     current_map: MapVersion
+    painted_base_map: MapVersion
     default_start: Coord
     default_goal: Coord
     current_start: Coord
@@ -106,6 +107,7 @@ class WarehouseSession:
     seed: int
     version_num: int = 1
     event_step: int = 0
+    lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 def _rc_to_xy(rc: list[int] | tuple[int, int]) -> Coord:
@@ -142,17 +144,19 @@ def _pick_default_start_goal(base_map: MapVersion, seed: int) -> tuple[Coord, Co
         inst = batch.instances[0]
         return inst.start, inst.goal
 
-    # Fallback: first two traversable cells that connect.
+    # Fallback: find any two distinct, mutually reachable free cells.
     free_rc = np.argwhere(base_map.obstacles == 0)
     if len(free_rc) < 2:
-        raise RuntimeError(f"Map {base_map.name} does not contain 2 free cells.")
-    s_rc = free_rc[0]
-    g_rc = free_rc[-1]
-    start = (int(s_rc[1]), int(s_rc[0]))
-    goal = (int(g_rc[1]), int(g_rc[0]))
-    if is_reachable_bfs(base_map, start, goal):
-        return start, goal
-    return start, start
+        raise ValueError(f"Map {base_map.name} does not contain 2 free cells.")
+
+    for i in range(len(free_rc)):
+        start = (int(free_rc[i][1]), int(free_rc[i][0]))
+        for j in range(len(free_rc) - 1, i, -1):
+            goal = (int(free_rc[j][1]), int(free_rc[j][0]))
+            if goal != start and is_reachable_bfs(base_map, start, goal):
+                return start, goal
+
+    raise ValueError(f"Map {base_map.name} does not contain 2 reachable free cells.")
 
 
 def _compute_map_overlay_diff(
@@ -308,6 +312,7 @@ class WarehouseBackendState:
             map_id=req.map_id,
             base_map=base_map,
             current_map=base_map,
+            painted_base_map=base_map,
             default_start=start_xy,
             default_goal=goal_xy,
             current_start=start_xy,
@@ -350,134 +355,173 @@ class WarehouseBackendState:
     def apply_event(self, session_id: str, req: SessionEventRequest) -> SessionEventResponse:
         self._ensure_loaded()
         sess = self._get_session(session_id)
-        prev_map = sess.current_map
 
-        if req.start is not None:
-            sr_st, sc_st = _validate_rc_in_bounds(prev_map, req.start, "start")
-            sess.current_start = (sc_st, sr_st)
-        if req.goal is not None:
-            gr_st, gc_st = _validate_rc_in_bounds(prev_map, req.goal, "goal")
-            sess.current_goal = (gc_st, gr_st)
+        with sess.lock:
+            prev_map = sess.current_map
+            prev_painted = sess.painted_base_map
 
-        if req.scenario is not None:
-            protected: set[Coord] = {sess.current_start, sess.current_goal}
-            reach_starts: list[Coord] = [sess.current_start]
-            for rc in req.protected_cells:
-                r, c = _validate_rc_in_bounds(prev_map, rc, "protected_cell")
-                coord = (c, r)
-                protected.add(coord)
-                if coord != sess.current_goal and coord not in reach_starts:
-                    reach_starts.append(coord)
+            is_full_reset = req.mode == "reset" or req.scenario == "S0"
+            endpoint_check_map = sess.base_map if is_full_reset else prev_map
 
-            target_map = sess.base_map if (req.reset_first or req.scenario == "S0") else prev_map
-            if req.scenario == "S0":
-                next_map = sess.base_map
-                sess.event_step = 0
-            else:
-                sess.event_step += 1
-                step_offset = (sess.event_step - 1) * 97
-                active_starts = [
-                    st
-                    for st in reach_starts
-                    if target_map.is_traversable(st[0], st[1])
-                ]
-                check_goal_free = target_map.is_traversable(sess.current_goal[0], sess.current_goal[1])
-                chosen_map: MapVersion | None = None
-                last_map: MapVersion | None = None
-                for attempt in range(10):
-                    trial_seed = int(req.seed) + step_offset + attempt
-                    ev = apply_dynamic_scenario(
-                        target_map,
-                        scenario=req.scenario,
-                        k=req.k,
-                        seed=trial_seed,
-                        protected_cells=protected,
-                    )
-                    cand_map = ev.map_version
-                    last_map = cand_map
-                    if not check_goal_free or not active_starts:
-                        chosen_map = cand_map
-                        break
-                    if all(is_reachable_bfs(cand_map, st, sess.current_goal) for st in active_starts):
-                        chosen_map = cand_map
-                        break
-                if chosen_map is None:
-                    # Fallback to congestion-only S2 if 10 seeds blocked corridors, keeping map reachable.
-                    if check_goal_free and all(
-                        is_reachable_bfs(target_map, st, sess.current_goal) for st in active_starts
-                    ):
-                        chosen_map = apply_dynamic_scenario(
-                            target_map,
-                            scenario="S2",
-                            k=req.k,
-                            seed=int(req.seed) + step_offset,
-                            protected_cells=protected,
-                        ).map_version
-                    else:
-                        chosen_map = last_map if last_map is not None else target_map
-                next_map = chosen_map
-        else:
-            mode = req.mode
-            assert mode is not None
-            if mode == "reset":
-                next_map = sess.base_map
-                sess.event_step = 0
-            else:
-                obs = prev_map.obstacles.copy()
-                costs = prev_map.cost_grid.copy()
-                protected_endpoints = {sess.current_start, sess.current_goal}
-                for rc in req.cells:
-                    r, c = _validate_rc_in_bounds(prev_map, rc, "edit")
-                    if mode == "block" and (c, r) in protected_endpoints:
-                        raise HTTPException(
-                            status_code=400,
-                            detail="Cannot block the active start or goal cell.",
-                        )
-                    if mode == "block":
-                        obs[r, c] = 1
-                        costs[r, c] = 0
-                    elif mode == "unblock":
-                        obs[r, c] = 0
-                        costs[r, c] = COST_SCALE
-                    elif mode == "congestion_1.5":
-                        if obs[r, c] == 0:
-                            costs[r, c] = 3  # 1.5 * COST_SCALE
-                    elif mode == "congestion_2":
-                        if obs[r, c] == 0:
-                            costs[r, c] = 4  # 2.0 * COST_SCALE
-                    elif mode == "congestion_4":
-                        if obs[r, c] == 0:
-                            costs[r, c] = 8  # 4.0 * COST_SCALE
-                next_map = prev_map.with_updates(
-                    obstacles=obs,
-                    cost_grid=costs,
-                    scenario_tag=f"edit:{mode}",
+            next_start = sess.current_start
+            if req.start is not None:
+                sr_st, sc_st = _validate_rc_in_bounds(endpoint_check_map, req.start, "start")
+                if endpoint_check_map.obstacles[sr_st, sc_st] != 0:
+                    raise HTTPException(status_code=400, detail="Start cell is blocked.")
+                next_start = (sc_st, sr_st)
+
+            next_goal = sess.current_goal
+            if req.goal is not None:
+                gr_st, gc_st = _validate_rc_in_bounds(endpoint_check_map, req.goal, "goal")
+                if endpoint_check_map.obstacles[gr_st, gc_st] != 0:
+                    raise HTTPException(status_code=400, detail="Goal cell is blocked.")
+                next_goal = (gc_st, gr_st)
+
+            if (req.start is not None or req.goal is not None) and next_start == next_goal:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Start and goal must be distinct free cells.",
                 )
 
-        with self._lock:
+            sess.current_start = next_start
+            sess.current_goal = next_goal
+
+            if req.scenario is not None:
+                protected: set[Coord] = {next_start, next_goal}
+                reach_starts: list[Coord] = [next_start]
+                for rc in req.protected_cells:
+                    r, c = _validate_rc_in_bounds(prev_map, rc, "protected_cell")
+                    coord = (c, r)
+                    protected.add(coord)
+                    if coord != next_goal and coord not in reach_starts:
+                        reach_starts.append(coord)
+
+                if req.scenario == "S0":
+                    next_map = sess.base_map
+                    sess.painted_base_map = sess.base_map
+                    sess.event_step = 0
+                else:
+                    target_map = prev_painted if req.reset_first else prev_map
+                    sess.event_step += 1
+                    step_offset = (sess.event_step - 1) * 97
+                    active_starts = [
+                        st
+                        for st in reach_starts
+                        if target_map.is_traversable(st[0], st[1])
+                    ]
+                    check_goal_free = target_map.is_traversable(next_goal[0], next_goal[1])
+                    chosen_map: MapVersion | None = None
+                    last_map: MapVersion | None = None
+                    for attempt in range(10):
+                        trial_seed = int(req.seed) + step_offset + attempt
+                        ev = apply_dynamic_scenario(
+                            target_map,
+                            scenario=req.scenario,
+                            k=req.k,
+                            seed=trial_seed,
+                            protected_cells=protected,
+                        )
+                        cand_map = ev.map_version
+                        last_map = cand_map
+                        if not check_goal_free or not active_starts:
+                            chosen_map = cand_map
+                            break
+                        if all(is_reachable_bfs(cand_map, st, next_goal) for st in active_starts):
+                            chosen_map = cand_map
+                            break
+                    if chosen_map is None:
+                        if check_goal_free and all(
+                            is_reachable_bfs(target_map, st, next_goal) for st in active_starts
+                        ):
+                            chosen_map = apply_dynamic_scenario(
+                                target_map,
+                                scenario="S2",
+                                k=req.k,
+                                seed=int(req.seed) + step_offset,
+                                protected_cells=protected,
+                            ).map_version
+                        else:
+                            chosen_map = last_map if last_map is not None else target_map
+                    next_map = chosen_map
+            else:
+                mode = req.mode
+                assert mode is not None
+                if mode == "reset":
+                    next_map = sess.base_map
+                    sess.painted_base_map = sess.base_map
+                    sess.event_step = 0
+                else:
+                    obs = prev_map.obstacles.copy()
+                    costs = prev_map.cost_grid.copy()
+                    p_obs = prev_painted.obstacles.copy()
+                    p_costs = prev_painted.cost_grid.copy()
+                    protected_endpoints = {next_start, next_goal}
+                    for rc in req.cells:
+                        r, c = _validate_rc_in_bounds(prev_map, rc, "edit")
+                        if mode == "block" and (c, r) in protected_endpoints:
+                            raise HTTPException(
+                                status_code=400,
+                                detail="Cannot block the active start or goal cell.",
+                            )
+                        if mode == "block":
+                            obs[r, c] = 1
+                            costs[r, c] = 0
+                            p_obs[r, c] = 1
+                            p_costs[r, c] = 0
+                        elif mode == "unblock":
+                            obs[r, c] = 0
+                            costs[r, c] = COST_SCALE
+                            p_obs[r, c] = 0
+                            p_costs[r, c] = COST_SCALE
+                        elif mode == "congestion_1.5":
+                            if obs[r, c] == 0:
+                                costs[r, c] = 3  # 1.5 * COST_SCALE
+                            if p_obs[r, c] == 0:
+                                p_costs[r, c] = 3
+                        elif mode == "congestion_2":
+                            if obs[r, c] == 0:
+                                costs[r, c] = 4  # 2.0 * COST_SCALE
+                            if p_obs[r, c] == 0:
+                                p_costs[r, c] = 4
+                        elif mode == "congestion_4":
+                            if obs[r, c] == 0:
+                                costs[r, c] = 8  # 4.0 * COST_SCALE
+                            if p_obs[r, c] == 0:
+                                p_costs[r, c] = 8
+                    next_map = prev_map.with_updates(
+                        obstacles=obs,
+                        cost_grid=costs,
+                        scenario_tag=f"edit:{mode}",
+                    )
+                    sess.painted_base_map = prev_painted.with_updates(
+                        obstacles=p_obs,
+                        cost_grid=p_costs,
+                        scenario_tag=f"edit:{mode}",
+                    )
+
             sess.current_map = next_map
             sess.version_num += 1
             ver_num = sess.version_num
 
-        dyn_obs, unblocked, congestion, changed = _compute_map_overlay_diff(
-            sess.base_map, prev_map, next_map
-        )
-        preproc_ns = int(next_map.preproc_ns)
-        return SessionEventResponse(
-            session_id=session_id,
-            version_id=next_map.version_id,
-            version_num=ver_num,
-            scenario_tag=next_map.scenario_tag,
-            free_cells=next_map.free_cells,
-            dynamic_obstacles=dyn_obs,
-            unblocked_cells=unblocked,
-            congestion_cells=congestion,
-            changed_cells=changed,
-            preproc_ns=preproc_ns,
-            search_time_ns=0,
-            preproc_time_ns=preproc_ns,
-            total_time_ns=preproc_ns,
-        )
+            dyn_obs, unblocked, congestion, changed = _compute_map_overlay_diff(
+                sess.base_map, prev_map, next_map
+            )
+            preproc_ns = int(next_map.preproc_ns)
+            return SessionEventResponse(
+                session_id=session_id,
+                version_id=next_map.version_id,
+                version_num=ver_num,
+                scenario_tag=next_map.scenario_tag,
+                free_cells=next_map.free_cells,
+                dynamic_obstacles=dyn_obs,
+                unblocked_cells=unblocked,
+                congestion_cells=congestion,
+                changed_cells=changed,
+                preproc_ns=preproc_ns,
+                search_time_ns=0,
+                preproc_time_ns=preproc_ns,
+                total_time_ns=preproc_ns,
+            )
 
     def _run_planner(
         self,
@@ -535,7 +579,7 @@ class WarehouseBackendState:
         elif planner_name == "B3_Greedy":
             cost_out = int(res.cost)
             c_star_out = int(c_star)
-            bound_pass_out = bool(res.cost * w_den <= w_num * c_star)
+            bound_pass_out = None
             status_out = "unbounded"
         else:
             cost_out = int(res.cost)
@@ -576,24 +620,24 @@ class WarehouseBackendState:
     def compare(self, session_id: str, req: CompareRequest) -> CompareResponse:
         self._ensure_loaded()
         sess = self._get_session(session_id)
-        grid_map = sess.current_map
-        sr, sc = _validate_rc_in_bounds(grid_map, req.start, "start")
-        gr, gc = _validate_rc_in_bounds(grid_map, req.goal, "goal")
+        with sess.lock:
+            grid_map = sess.current_map
+            sr, sc = _validate_rc_in_bounds(grid_map, req.start, "start")
+            gr, gc = _validate_rc_in_bounds(grid_map, req.goal, "goal")
 
-        if sr == gr and sc == gc:
-            raise HTTPException(
-                status_code=400,
-                detail="Start and goal must be distinct free cells.",
-            )
-        if grid_map.obstacles[sr, sc] != 0 or grid_map.obstacles[gr, gc] != 0:
-            raise HTTPException(
-                status_code=400,
-                detail="Start or goal cell is blocked.",
-            )
+            if sr == gr and sc == gc:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Start and goal must be distinct free cells.",
+                )
+            if grid_map.obstacles[sr, sc] != 0 or grid_map.obstacles[gr, gc] != 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Start or goal cell is blocked.",
+                )
 
-        start_xy = _rc_to_xy(req.start)
-        goal_xy = _rc_to_xy(req.goal)
-        with self._lock:
+            start_xy = _rc_to_xy(req.start)
+            goal_xy = _rc_to_xy(req.goal)
             sess.current_start = start_xy
             sess.current_goal = goal_xy
 
@@ -762,6 +806,14 @@ def create_app(
     )
     application.state.backend = state
 
+    @application.middleware("http")
+    async def add_security_headers(request: Request, call_next: Any) -> Response:
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
     @application.get("/api/health", response_model=HealthResponse)
     def api_health() -> HealthResponse:
         files = state.available_result_files()
@@ -822,7 +874,8 @@ def create_app(
 
     if dist_assets_dir.is_dir():
         application.mount("/assets", StaticFiles(directory=str(dist_assets_dir)), name="assets")
-    application.mount("/static", StaticFiles(directory=str(resolved_web_dir)), name="static")
+    if dist_dir.is_dir():
+        application.mount("/static", StaticFiles(directory=str(dist_dir)), name="static")
     return application
 
 

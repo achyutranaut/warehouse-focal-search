@@ -109,6 +109,9 @@ export function App() {
   const paintQueueRef = useRef<Map<string, [number, number]>>(new Map());
   const toastTimerRef = useRef<number | null>(null);
   const dockWrapRef = useRef<HTMLDivElement>(null);
+  const compareSeqRef = useRef(0);
+  const compareAbortRef = useRef<AbortController | null>(null);
+  const sessionSeqRef = useRef(0);
 
   const navMode: WorkspaceNavMode =
     activeTab === "benchmarks" ? "benchmarks" : viewMode === "split" ? "split" : "warehouse";
@@ -149,15 +152,28 @@ export function App() {
       g: [number, number],
       wVal: number,
     ) => {
+      if (compareAbortRef.current) {
+        compareAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      compareAbortRef.current = controller;
+      compareSeqRef.current += 1;
+      const seq = compareSeqRef.current;
+
       try {
-        const cmp = await warehouseApi.comparePlanners(sid, {
-          left_planner: lp,
-          right_planner: rp,
-          start: s,
-          goal: g,
-          w: wVal,
-          capture_trace: true,
-        });
+        const cmp = await warehouseApi.comparePlanners(
+          sid,
+          {
+            left_planner: lp,
+            right_planner: rp,
+            start: s,
+            goal: g,
+            w: wVal,
+            capture_trace: true,
+          },
+          controller.signal,
+        );
+        if (seq !== compareSeqRef.current || controller.signal.aborted) return;
         setCompareData(cmp);
         setCompareNonce((n) => n + 1);
         setStepFloat(0);
@@ -165,6 +181,10 @@ export function App() {
           showToast("No valid path exists between Start and Goal under current obstacles.", 3200);
         }
       } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError" || controller.signal.aborted) {
+          return;
+        }
+        if (seq !== compareSeqRef.current) return;
         showToast(`Compare error: ${(err as Error).message}`, 3600);
       }
     },
@@ -173,11 +193,18 @@ export function App() {
 
   const openMapSession = useCallback(
     async (mapId: string, lp: PlannerName, rp: PlannerName, wVal: number) => {
+      sessionSeqRef.current += 1;
+      const sessionSeq = sessionSeqRef.current;
+      if (compareAbortRef.current) {
+        compareAbortRef.current.abort();
+        compareAbortRef.current = null;
+      }
       try {
         setPlaying(false);
         setInspectedCell(null);
         setOpenPopover(null);
         const sess = await warehouseApi.createSession(mapId, 42);
+        if (sessionSeq !== sessionSeqRef.current) return;
         const base = new Uint8Array(sess.obstacles);
         const obs = new Uint8Array(sess.obstacles);
         const cg = new Int32Array(sess.cost_grid);
@@ -246,6 +273,7 @@ export function App() {
 
     return () => {
       cancelled = true;
+      compareAbortRef.current?.abort();
     };
   }, [openMapSession, showToast]);
 

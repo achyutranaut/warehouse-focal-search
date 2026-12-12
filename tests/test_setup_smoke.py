@@ -25,7 +25,6 @@ from src.search.base import NO_PATH_COST, Planner, SearchResult, weight_to_fract
 
 def test_python_version_and_project_layout() -> None:
     assert sys.version_info >= (3, 11)
-    assert (PROJECT_ROOT / "AGENTS.md").is_file()
     assert (PROJECT_ROOT / "pyproject.toml").is_file()
     assert (PROJECT_ROOT / "README.md").is_file()
     for rel in (

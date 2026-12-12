@@ -20,7 +20,6 @@ Always run Python and pytest through the repository virtual environment:
 
 ```text
 .
-├── AGENTS.md                     # Mandatory environment and testing rules
 ├── pyproject.toml                # Package specification and dependencies
 ├── README.md
 ├── configs/

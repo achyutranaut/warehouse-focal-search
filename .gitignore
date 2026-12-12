@@ -1,1 +1,11 @@
 .venv/
+node_modules/
+frontend/node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.tsbuildinfo
+testsprite_tests/tmp/
+.DS_Store
+.env
+.env.*

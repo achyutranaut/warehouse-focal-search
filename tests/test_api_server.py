@@ -410,6 +410,8 @@ def test_all_scenarios_paint_modes_and_planners_on_movingai_and_synthetic(
     assert cmp_greedy.status_code == 200
     gdata = cmp_greedy.json()
     assert gdata["left"]["bounded"] is False
+    assert gdata["left"]["bound_pass"] is None
+    assert gdata["left"]["status"] == "unbounded"
     assert gdata["right"]["bounded"] is True
     assert gdata["right"]["bound_pass"] is True
 
@@ -458,4 +460,95 @@ def test_repeated_s4_events_remain_reachable_without_stacking(client: TestClient
         assert cmp_data["right"]["found"] is True
         assert cmp_data["left"]["bound_pass"] is True
         assert cmp_data["right"]["bound_pass"] is True
+
+
+def test_concurrent_edits_painted_base_persistence_validation_and_security_headers(
+    client: TestClient,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    # Security headers on / and /api/health (B11)
+    for url in ("/", "/api/health"):
+        resp = client.get(url)
+        assert resp.status_code == 200
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert resp.headers.get("X-Frame-Options") == "DENY"
+        assert resp.headers.get("Referrer-Policy") == "no-referrer"
+
+    sess = client.post("/api/session", json={"map_id": "warehouse-10-20-10-2-1", "seed": 7}).json()
+    sid = sess["session_id"]
+    w_grid = sess["width"]
+    start = sess["default_start"]
+    goal = sess["default_goal"]
+
+    free_cells = [
+        [i // w_grid, i % w_grid]
+        for i, o in enumerate(sess["obstacles"])
+        if o == 0 and [i // w_grid, i % w_grid] not in (start, goal)
+    ]
+    blocked_cell = next(
+        [i // w_grid, i % w_grid]
+        for i, o in enumerate(sess["obstacles"])
+        if o == 1
+    )
+
+    # Concurrent apply_event "block" edits on two distinct cells preserve BOTH (B2)
+    cell_a = free_cells[12]
+    cell_b = free_cells[24]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fut_a = pool.submit(
+            lambda: client.post(f"/api/session/{sid}/event", json={"mode": "block", "cells": [cell_a]})
+        )
+        fut_b = pool.submit(
+            lambda: client.post(f"/api/session/{sid}/event", json={"mode": "block", "cells": [cell_b]})
+        )
+        res_a, res_b = fut_a.result(), fut_b.result()
+    assert res_a.status_code == 200 and res_b.status_code == 200
+
+    # Verify both cell_a and cell_b survived in the latest state + painted wall persists across S4 (B4)
+    ev_s4 = client.post(
+        f"/api/session/{sid}/event",
+        json={
+            "scenario": "S4",
+            "k": 0.05,
+            "seed": 3,
+            "start": start,
+            "goal": goal,
+            "reset_first": True,
+        },
+    )
+    assert ev_s4.status_code == 200
+    dyn_obs = ev_s4.json()["dynamic_obstacles"]
+    assert cell_a in dyn_obs and cell_b in dyn_obs
+
+    # Reset clears both scripted and painted edits back to base_map (B4)
+    ev_reset = client.post(f"/api/session/{sid}/event", json={"mode": "reset", "cells": []})
+    assert ev_reset.status_code == 200
+    assert ev_reset.json()["dynamic_obstacles"] == []
+
+    # Reject blocked start or goal supplied to apply_event with 400 (B7)
+    assert (
+        client.post(
+            f"/api/session/{sid}/event",
+            json={"scenario": "S1", "k": 0.05, "start": blocked_cell, "goal": goal},
+        ).status_code
+        == 400
+    )
+    assert (
+        client.post(
+            f"/api/session/{sid}/event",
+            json={"scenario": "S1", "k": 0.05, "start": start, "goal": blocked_cell},
+        ).status_code
+        == 400
+    )
+
+    # Reject oversized cells payload (>5000) with 422 (B9)
+    oversized = [free_cells[0]] * 5001
+    assert (
+        client.post(
+            f"/api/session/{sid}/event",
+            json={"mode": "congestion_4", "cells": oversized},
+        ).status_code
+        == 422
+    )
 

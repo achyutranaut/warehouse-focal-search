@@ -18,8 +18,24 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   });
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const detail = (payload as { detail?: string }).detail || `HTTP ${res.status}`;
-    throw new Error(detail);
+    const rawDetail = (payload as { detail?: unknown }).detail;
+    let detail: string;
+    if (Array.isArray(rawDetail)) {
+      detail = rawDetail
+        .map((item) =>
+          typeof item === "object" && item !== null && "msg" in item
+            ? String((item as { msg: unknown }).msg)
+            : typeof item === "string"
+              ? item
+              : JSON.stringify(item),
+        )
+        .join("; ");
+    } else if (rawDetail !== undefined && rawDetail !== null) {
+      detail = typeof rawDetail === "string" ? rawDetail : JSON.stringify(rawDetail);
+    } else {
+      detail = `HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ""}`;
+    }
+    throw new Error(detail || `HTTP ${res.status}`);
   }
   return payload as T;
 }
@@ -81,10 +97,12 @@ export const warehouseApi = {
       w: number;
       capture_trace?: boolean;
     },
+    signal?: AbortSignal,
   ): Promise<CompareResponse> {
     return requestJson<CompareResponse>(`/api/session/${sessionId}/compare`, {
       method: "POST",
       body: JSON.stringify({ capture_trace: true, ...params }),
+      signal,
     });
   },
 

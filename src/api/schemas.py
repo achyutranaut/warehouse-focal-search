@@ -80,11 +80,11 @@ class SessionEventRequest(BaseModel):
     k: float = 0.05
     seed: int = 0
     reset_first: bool = True
-    protected_cells: list[list[int]] = Field(default_factory=list)
+    protected_cells: list[list[int]] = Field(default_factory=list, max_length=5000)
     start: list[int] | None = None
     goal: list[int] | None = None
     mode: EditModeName | None = None
-    cells: list[list[int]] = Field(default_factory=list)
+    cells: list[list[int]] = Field(default_factory=list, max_length=5000)
 
     @field_validator("k")
     @classmethod
