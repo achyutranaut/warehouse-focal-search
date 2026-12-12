@@ -1,0 +1,125 @@
+{
+  "tech_stack": [
+    "Python 3.13",
+    "FastAPI",
+    "Uvicorn",
+    "Pydantic v2",
+    "NumPy",
+    "SciPy",
+    "scikit-learn",
+    "PyTorch",
+    "Three.js 0.187.0",
+    "Apache ECharts 5.6.0",
+    "HTML5/CSS3/Vanilla ES Modules"
+  ],
+  "features": [
+    {
+      "name": "Health Check & Capabilities",
+      "description": "Reports API health status, available MovingAI and synthetic maps, loaded ML model stems, all 12 planner IDs, and Phase 3 results availability.",
+      "files": ["src/api/server.py", "src/api/schemas.py"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Health Check API", "version": "0.1.0"},
+        "paths": {
+          "/api/health": {
+            "get": {
+              "summary": "Server status and loaded assets",
+              "responses": {"200": {"description": "OK"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Maps Catalog",
+      "description": "Lists official MovingAI warehouse maps and held-out synthetic Set C test maps with dimensions and free cell counts.",
+      "files": ["src/api/server.py", "src/env/movingai_loader.py", "src/env/synthetic_gen.py"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Maps API", "version": "0.1.0"},
+        "paths": {
+          "/api/maps": {
+            "get": {
+              "summary": "List MovingAI and set_c_test warehouse maps",
+              "responses": {"200": {"description": "Maps list"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Warehouse Session Management & Dynamic Events",
+      "description": "Creates an isolated MapVersion simulation session and applies scripted S0-S4 dynamic scenarios or interactive 3D floor edits (block, unblock, congestion_1.5, congestion_2, congestion_4, reset) under exact COST_SCALE=2 integer invariants.",
+      "files": ["src/api/server.py", "src/api/schemas.py", "src/env/grid_map.py", "src/env/dynamic_events.py"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Session & Dynamic Events API", "version": "0.1.0"},
+        "paths": {
+          "/api/session": {
+            "post": {
+              "summary": "Create warehouse session",
+              "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"map_id": {"type": "string"}, "seed": {"type": "integer"}}, "required": ["map_id"]}}}},
+              "responses": {"200": {"description": "Session created"}, "404": {"description": "Unknown map_id"}}
+            }
+          },
+          "/api/session/{session_id}/event": {
+            "post": {
+              "summary": "Apply dynamic scenario or interactive 3D floor edit",
+              "parameters": [{"name": "session_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+              "responses": {"200": {"description": "Updated overlays"}, "404": {"description": "Session not found"}, "422": {"description": "Validation or bounds error"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Head-to-Head Planner Comparison & Bound Audit",
+      "description": "Executes two selected search planners (A*, WA*, Greedy, Focal Search variants B4/B4b/B5/B6a/B6b/B6c/RBF_SVR) at exact rational weight w, returning paths, expansion traces, internal nanosecond timings, and exact integer bound audit.",
+      "files": ["src/api/server.py", "src/search/astar.py", "src/search/focal_search.py", "src/search/base.py"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Planner Comparison API", "version": "0.1.0"},
+        "paths": {
+          "/api/session/{session_id}/compare": {
+            "post": {
+              "summary": "Compare two planners on start/goal pair",
+              "parameters": [{"name": "session_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+              "responses": {"200": {"description": "Comparison metrics"}, "404": {"description": "Session not found"}, "422": {"description": "Invalid weight or out-of-bounds endpoints"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Cell O(1) Feature & Heuristic Inspector",
+      "description": "Extracts all 10 O(1) integral-image features for [cell, goal] and compares pred_delta_h and h_hat across B6a_SGD, B6a_Ridge, B6b_LinSVR, B6c_MLP16, and B5_HeavyMLP.",
+      "files": ["src/api/server.py", "src/ml/features.py", "src/ml/inference.py"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Cell Inspector API", "version": "0.1.0"},
+        "paths": {
+          "/api/session/{session_id}/inspect-cell": {
+            "post": {
+              "summary": "Inspect 10 O(1) features and model heuristic predictions at cell",
+              "parameters": [{"name": "session_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+              "responses": {"200": {"description": "Feature vector and predictions"}, "404": {"description": "Session not found"}, "422": {"description": "Out-of-bounds cell"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Phase 3 Benchmark Artifacts Explorer & 3D Web Console",
+      "description": "Serves Phase 3 JSON/CSV evaluation telemetry at /api/benchmarks and the Three.js r187 + Apache ECharts 3D frontend at / and /static/*.",
+      "files": ["src/api/server.py", "src/web/index.html", "src/web/app.js", "src/web/scene3d.js", "src/web/charts.js", "src/web/styles.css"],
+      "api_doc": {
+        "openapi": "3.0.3",
+        "info": {"title": "Benchmarks & Frontend API", "version": "0.1.0"},
+        "paths": {
+          "/api/benchmarks": {"get": {"summary": "Phase 3 benchmark & ablation artifacts", "responses": {"200": {"description": "Benchmarks JSON"}}}},
+          "/": {"get": {"summary": "3D Warehouse Digital Twin Console HTML", "responses": {"200": {"description": "HTML page"}}}}
+        }
+      }
+    }
+  ]
+}

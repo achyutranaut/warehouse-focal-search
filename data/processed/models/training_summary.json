@@ -1,0 +1,430 @@
+{
+  "models": [
+    {
+      "stem": "B6a_ridge",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_ridge.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_ridge.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "python",
+      "python_us": 0.58125,
+      "numpy_us": 1.483325,
+      "val_metrics": {
+        "rmse": 8.19205631921919,
+        "mae": 6.105949279075264,
+        "median_rel_err_pct": 6.497084269405452,
+        "mean_rel_err_pct": 8.54063828866998,
+        "eps_q95": 10.738306242694097,
+        "eps_q95_abs": 14.073910381970785
+      },
+      "ood_metrics": {
+        "rmse": 11.942599946555251,
+        "mae": 10.053823760291353,
+        "median_rel_err_pct": 5.4897875144181505,
+        "mean_rel_err_pct": 7.367262943395214,
+        "eps_q95": 18.67738600186253
+      },
+      "alpha": 100.0,
+      "export_parity_diff": 1.4210854715202004e-14,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6a_sgd",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_sgd.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_sgd.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "python",
+      "python_us": 0.5771000000000001,
+      "numpy_us": 1.503125,
+      "val_metrics": {
+        "rmse": 8.057262309736167,
+        "mae": 5.915968688790274,
+        "median_rel_err_pct": 6.211300408153221,
+        "mean_rel_err_pct": 8.496749541672001,
+        "eps_q95": 9.821628098340474,
+        "eps_q95_abs": 13.66873540240728
+      },
+      "ood_metrics": {
+        "rmse": 10.981058024359799,
+        "mae": 9.126238365053972,
+        "median_rel_err_pct": 4.707670044659663,
+        "mean_rel_err_pct": 6.831397191772664,
+        "eps_q95": 16.9045709902512
+      },
+      "alpha": 0.01,
+      "export_parity_diff": 1.4210854715202004e-14,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6b_linear_svr",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6b_linear_svr.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6b_linear_svr.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "python",
+      "python_us": 0.5864750000000001,
+      "numpy_us": 1.46875,
+      "val_metrics": {
+        "rmse": 8.039692420973392,
+        "mae": 4.750054498609934,
+        "median_rel_err_pct": 3.7074443929899283,
+        "mean_rel_err_pct": 6.708475744845766,
+        "eps_q95": 4.553272537963735,
+        "eps_q95_abs": 16.588110212859732
+      },
+      "ood_metrics": {
+        "rmse": 8.878363037832242,
+        "mae": 5.5693159462008,
+        "median_rel_err_pct": 2.4280050536365385,
+        "mean_rel_err_pct": 4.471683268806622,
+        "eps_q95": 7.81600489212077
+      },
+      "C": 1.0,
+      "epsilon": 0.1,
+      "export_parity_diff": 1.4210854715202004e-14,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6c_mlp_8",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_8.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_8.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "python",
+      "python_us": 2.79165,
+      "numpy_us": 3.198975,
+      "val_metrics": {
+        "rmse": 7.881556336722708,
+        "mae": 5.415058990711061,
+        "median_rel_err_pct": 5.29396682698844,
+        "mean_rel_err_pct": 7.541115848130449,
+        "eps_q95": 8.970897896029255,
+        "eps_q95_abs": 14.648951773663823
+      },
+      "ood_metrics": {
+        "rmse": 12.466720538035709,
+        "mae": 10.280131751834686,
+        "median_rel_err_pct": 5.878186938872215,
+        "mean_rel_err_pct": 7.124510951335551,
+        "eps_q95": 20.8653358522978
+      },
+      "hidden_dim": 8,
+      "export_parity_diff": 8.0687111392308e-07
+    },
+    {
+      "stem": "B6c_mlp_16",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_16.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_16.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "numpy",
+      "python_us": 4.85205,
+      "numpy_us": 3.2896,
+      "val_metrics": {
+        "rmse": 8.416778104646118,
+        "mae": 6.080154358173093,
+        "median_rel_err_pct": 6.4194158111379265,
+        "mean_rel_err_pct": 8.353964598878868,
+        "eps_q95": 13.446215426792563,
+        "eps_q95_abs": 16.917358390578496
+      },
+      "ood_metrics": {
+        "rmse": 17.429058284053053,
+        "mae": 14.239584523770432,
+        "median_rel_err_pct": 8.39749360500205,
+        "mean_rel_err_pct": 9.724237979895854,
+        "eps_q95": 32.93292586802423
+      },
+      "hidden_dim": 16,
+      "export_parity_diff": 7.736205560604503e-07
+    },
+    {
+      "stem": "B6c_mlp_32",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_32.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_32.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "numpy",
+      "python_us": 8.894775,
+      "numpy_us": 3.257275,
+      "val_metrics": {
+        "rmse": 8.318523928679953,
+        "mae": 5.912852948921316,
+        "median_rel_err_pct": 6.116980108788775,
+        "mean_rel_err_pct": 8.215731381878882,
+        "eps_q95": 13.307703884373517,
+        "eps_q95_abs": 16.774039492497582
+      },
+      "ood_metrics": {
+        "rmse": 17.055544512926453,
+        "mae": 13.84631696969436,
+        "median_rel_err_pct": 8.11253497394243,
+        "mean_rel_err_pct": 9.478660778343345,
+        "eps_q95": 32.44178170294712
+      },
+      "hidden_dim": 32,
+      "export_parity_diff": 9.581109736700455e-07
+    },
+    {
+      "stem": "rbf_svr",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/rbf_svr.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/rbf_svr.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "numpy",
+      "python_us": 2544.2138666666665,
+      "numpy_us": 76.3,
+      "val_metrics": {
+        "rmse": 7.588649030836575,
+        "mae": 4.537806851551731,
+        "median_rel_err_pct": 3.4261046096722447,
+        "mean_rel_err_pct": 5.8889261572418246,
+        "eps_q95": 8.427535132419463,
+        "eps_q95_abs": 15.953406333412598
+      },
+      "ood_metrics": {
+        "rmse": 10.413015555899719,
+        "mae": 8.609521470806992,
+        "median_rel_err_pct": 4.756821746935204,
+        "mean_rel_err_pct": 7.002038109863402,
+        "eps_q95": 14.341944451218964
+      },
+      "C": 10.0,
+      "gamma_arg": "0.1",
+      "n_sv": 3697,
+      "gamma": 0.1,
+      "train_samples_used": 4000,
+      "export_parity_diff": 1.1510792319313623e-12,
+      "residual_mode": true
+    },
+    {
+      "stem": "B5_heavy_mlp",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B5_heavy_mlp.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B5_heavy_mlp.json",
+      "train_split": "train_dynamic",
+      "selected_backend": "numpy",
+      "python_us": 4842.9778,
+      "numpy_us": 16.69585,
+      "val_metrics": {
+        "rmse": 7.847336969009189,
+        "mae": 5.378555307285245,
+        "median_rel_err_pct": 5.07616418194716,
+        "mean_rel_err_pct": 7.440319475934661,
+        "eps_q95": 12.1750556202708,
+        "eps_q95_abs": 16.550109426992073
+      },
+      "ood_metrics": {
+        "rmse": 13.518634443196271,
+        "mae": 10.71186345055242,
+        "median_rel_err_pct": 5.6774953184731345,
+        "mean_rel_err_pct": 7.513016627731282,
+        "eps_q95": 25.86080163186492
+      },
+      "hidden_sizes": [
+        256,
+        256,
+        256
+      ],
+      "export_parity_diff": 5.663211055662032e-07
+    },
+    {
+      "stem": "B4b_tuned_linear",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B4b_tuned_linear.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B4b_tuned_linear.json",
+      "train_split": "set_b_val_only",
+      "selected_backend": "python",
+      "python_us": 0.583325,
+      "numpy_us": 1.5208249999999999,
+      "val_metrics": {
+        "rmse": 7.844540112328924,
+        "mae": 5.456991514247069,
+        "median_rel_err_pct": 5.647058823529417,
+        "mean_rel_err_pct": 8.4433802525849,
+        "eps_q95": 7.200000000000003,
+        "eps_q95_abs": 14.579999999999998
+      },
+      "ood_metrics": {
+        "rmse": 8.891113346219965,
+        "mae": 6.19894825417638,
+        "median_rel_err_pct": 3.4561379310344877,
+        "mean_rel_err_pct": 5.332811995202949,
+        "eps_q95": 9.840000000000003
+      },
+      "w_local_obs": 8.0,
+      "w_local_cong": 0.0,
+      "w_la_obs": 4.0,
+      "w_la_cong": 4.0,
+      "bias_offset": 2.0,
+      "export_parity_diff": 0.0,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6a_ridge_static",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_ridge_static.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_ridge_static.json",
+      "train_split": "train_static",
+      "selected_backend": "python",
+      "python_us": 0.5854,
+      "numpy_us": 1.559375,
+      "val_metrics": {
+        "rmse": 8.869644587450889,
+        "mae": 4.852876647306744,
+        "median_rel_err_pct": 3.382908416155466,
+        "mean_rel_err_pct": 6.747241263005002,
+        "eps_q95": 2.4890332603304985,
+        "eps_q95_abs": 18.91126914603055
+      },
+      "ood_metrics": {
+        "rmse": 9.539163671315778,
+        "mae": 5.290817396445414,
+        "median_rel_err_pct": 1.574803149606299,
+        "mean_rel_err_pct": 4.162086955159813,
+        "eps_q95": 4.7498957193299605
+      },
+      "alpha": 0.01,
+      "export_parity_diff": 0.0,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6a_sgd_static",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_sgd_static.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6a_sgd_static.json",
+      "train_split": "train_static",
+      "selected_backend": "python",
+      "python_us": 0.5896,
+      "numpy_us": 1.5542,
+      "val_metrics": {
+        "rmse": 8.888919004513452,
+        "mae": 4.878939919678416,
+        "median_rel_err_pct": 3.4326780622457744,
+        "mean_rel_err_pct": 6.806514014017863,
+        "eps_q95": 2.444376580258775,
+        "eps_q95_abs": 18.914389192748896
+      },
+      "ood_metrics": {
+        "rmse": 9.541306010613019,
+        "mae": 5.281058498128075,
+        "median_rel_err_pct": 1.558311676976424,
+        "mean_rel_err_pct": 4.142550900171922,
+        "eps_q95": 4.686368354978541
+      },
+      "alpha": 0.0001,
+      "export_parity_diff": 3.552713678800501e-15,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6b_linear_svr_static",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6b_linear_svr_static.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6b_linear_svr_static.json",
+      "train_split": "train_static",
+      "selected_backend": "python",
+      "python_us": 0.58545,
+      "numpy_us": 1.5146,
+      "val_metrics": {
+        "rmse": 9.12228565955624,
+        "mae": 5.010351078593401,
+        "median_rel_err_pct": 3.4482758620689653,
+        "mean_rel_err_pct": 7.014407308338211,
+        "eps_q95": 1.6605728896207907,
+        "eps_q95_abs": 19.509562154923767
+      },
+      "ood_metrics": {
+        "rmse": 9.691189756702233,
+        "mae": 5.255752479091193,
+        "median_rel_err_pct": 1.5878285517468673,
+        "mean_rel_err_pct": 4.08957546229318,
+        "eps_q95": 2.332713185237555
+      },
+      "C": 1.0,
+      "epsilon": 0.1,
+      "export_parity_diff": 7.105427357601002e-15,
+      "residual_mode": true
+    },
+    {
+      "stem": "B6c_mlp_16_static",
+      "npz_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_16_static.npz",
+      "json_path": "/Users/achyutranaut/Desktop/aiml/data/processed/models/B6c_mlp_16_static.json",
+      "train_split": "train_static",
+      "selected_backend": "numpy",
+      "python_us": 4.84375,
+      "numpy_us": 3.2760499999999997,
+      "val_metrics": {
+        "rmse": 8.695075236287522,
+        "mae": 4.731148007021321,
+        "median_rel_err_pct": 3.1050565456523245,
+        "mean_rel_err_pct": 6.662527974523695,
+        "eps_q95": 2.4888022123418305,
+        "eps_q95_abs": 18.805471099979304
+      },
+      "ood_metrics": {
+        "rmse": 9.057522445575396,
+        "mae": 4.959776487827513,
+        "median_rel_err_pct": 1.508940928229812,
+        "mean_rel_err_pct": 4.103535607435659,
+        "eps_q95": 4.115992490102295
+      },
+      "hidden_dim": 16,
+      "export_parity_diff": 3.065503477728271e-07
+    }
+  ],
+  "learning_curves": {
+    "B6a_ridge": [
+      {
+        "train_size": 500.0,
+        "train_rmse": 9.567561801679096,
+        "val_rmse": 7.9234890339064314,
+        "val_med_rel_pct": 6.073588102251421
+      },
+      {
+        "train_size": 1500.0,
+        "train_rmse": 8.38694762524352,
+        "val_rmse": 8.663644494508958,
+        "val_med_rel_pct": 6.68889404173073
+      },
+      {
+        "train_size": 5000.0,
+        "train_rmse": 9.225912892255598,
+        "val_rmse": 8.102651500058137,
+        "val_med_rel_pct": 6.286839197839415
+      },
+      {
+        "train_size": 15000.0,
+        "train_rmse": 9.726323613803737,
+        "val_rmse": 8.155032311956525,
+        "val_med_rel_pct": 6.452720390495197
+      },
+      {
+        "train_size": 43200.0,
+        "train_rmse": 9.523713801572175,
+        "val_rmse": 8.19205631921919,
+        "val_med_rel_pct": 6.497084269405452
+      }
+    ],
+    "B6c_mlp_16": [
+      {
+        "train_size": 500.0,
+        "train_rmse": 9.940060461002215,
+        "val_rmse": 9.33156351609158,
+        "val_med_rel_pct": 3.333605560154312
+      },
+      {
+        "train_size": 1500.0,
+        "train_rmse": 8.221128856407704,
+        "val_rmse": 8.32903198934363,
+        "val_med_rel_pct": 4.283179381461956
+      },
+      {
+        "train_size": 5000.0,
+        "train_rmse": 8.814649840095042,
+        "val_rmse": 8.047923821449388,
+        "val_med_rel_pct": 4.716182459681296
+      },
+      {
+        "train_size": 15000.0,
+        "train_rmse": 9.264943671323445,
+        "val_rmse": 7.97617097517401,
+        "val_med_rel_pct": 5.348544942913572
+      },
+      {
+        "train_size": 43200.0,
+        "train_rmse": 9.03056531236833,
+        "val_rmse": 8.287972066494435,
+        "val_med_rel_pct": 5.992435703814851
+      }
+    ]
+  }
+}

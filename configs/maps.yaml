@@ -1,0 +1,93 @@
+# MovingAI benchmark maps with exact load-time assertions and disjoint synthetic warehouse splits.
+
+movingai_maps:
+  warehouse-10-20-10-2-1:
+    path: data/raw/movingai/warehouse-10-20-10-2-1.map
+    url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-1.map.zip
+    scen_even_dir: data/raw/movingai/scen/warehouse-10-20-10-2-1/even
+    scen_even_url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-1.map-scen-even.zip
+    scen_random_dir: data/raw/movingai/scen/warehouse-10-20-10-2-1/random
+    scen_random_url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-1.map-scen-random.zip
+    width: 161
+    height: 63
+    free_cells: 5699
+    role: train_dev
+
+  warehouse-10-20-10-2-2:
+    path: data/raw/movingai/warehouse-10-20-10-2-2.map
+    url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-2.map.zip
+    scen_even_dir: data/raw/movingai/scen/warehouse-10-20-10-2-2/even
+    scen_even_url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-2.map-scen-even.zip
+    scen_random_dir: data/raw/movingai/scen/warehouse-10-20-10-2-2/random
+    scen_random_url: https://movingai.com/benchmarks/mapf/warehouse-10-20-10-2-2.map-scen-random.zip
+    width: 170
+    height: 84
+    free_cells: 9776
+    role: val
+
+  warehouse-20-40-10-2-1:
+    path: data/raw/movingai/warehouse-20-40-10-2-1.map
+    url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-1.map.zip
+    scen_even_dir: data/raw/movingai/scen/warehouse-20-40-10-2-1/even
+    scen_even_url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-1.map-scen-even.zip
+    scen_random_dir: data/raw/movingai/scen/warehouse-20-40-10-2-1/random
+    scen_random_url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-1.map-scen-random.zip
+    width: 321
+    height: 123
+    free_cells: 22599
+    role: test
+
+  warehouse-20-40-10-2-2:
+    path: data/raw/movingai/warehouse-20-40-10-2-2.map
+    url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-2.map.zip
+    scen_even_dir: data/raw/movingai/scen/warehouse-20-40-10-2-2/even
+    scen_even_url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-2.map-scen-even.zip
+    scen_random_dir: data/raw/movingai/scen/warehouse-20-40-10-2-2/random
+    scen_random_url: https://movingai.com/benchmarks/mapf/warehouse-20-40-10-2-2.map-scen-random.zip
+    width: 340
+    height: 164
+    free_cells: 38756
+    role: test
+
+synthetic_splits:
+  set_a_train:
+    split: train
+    output_dir: data/synthetic/set_a_train
+    num_maps: 12
+    seed_start: 1000
+    seed_end: 1099
+    shelf_lengths: [5, 6, 8]
+    aisle_widths: [3]
+    cross_aisle_widths: [2]
+    blocks_x: [4, 6]
+    blocks_y: [4, 5, 6]
+    shelf_depth: 2
+    perimeter_margin: 3
+
+  set_b_val:
+    split: val
+    output_dir: data/synthetic/set_b_val
+    num_maps: 6
+    seed_start: 2000
+    seed_end: 2099
+    shelf_lengths: [7, 9, 11]
+    aisle_widths: [4]
+    cross_aisle_widths: [3]
+    blocks_x: [5, 7]
+    blocks_y: [7, 8]
+    shelf_depth: 2
+    perimeter_margin: 4
+
+  set_c_test:
+    split: test
+    output_dir: data/synthetic/set_c_test
+    num_maps: 8
+    seed_start: 3000
+    seed_end: 3099
+    shelf_lengths: [12, 14, 16]
+    aisle_widths: [5, 6]
+    cross_aisle_widths: [4]
+    blocks_x: [8, 9]
+    blocks_y: [9, 10]
+    shelf_depth: 2
+    perimeter_margin: 5

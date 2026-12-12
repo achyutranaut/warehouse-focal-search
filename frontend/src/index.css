@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #eceae4;
+  --color-surface: rgba(250, 249, 246, 0.92);
+  --color-surface-solid: #fafaf8;
+  --color-control: #f2f0ea;
+  --color-foreground: #18181b;
+  --color-muted-foreground: #64625d;
+  --color-border: #d5d1c8;
+  --color-border-subtle: #e6e3dc;
+  --color-planner-left: #1d4ed8;
+  --color-planner-right: #ff7a1a;
+  --color-bound-pass: #15803d;
+  --color-bound-fail: #b91c1c;
+}
+
+:root {
+  color-scheme: light;
+  --color-background: #eceae4;
+  --color-surface: rgba(250, 249, 246, 0.92);
+  --color-foreground: #18181b;
+  --color-muted-foreground: #64625d;
+  --color-border: #d5d1c8;
+  --planner-left: #1d4ed8;
+  --planner-right: #ff7a1a;
+  --bound-pass: #15803d;
+  --bound-fail: #b91c1c;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #eceae4;
+  color: #18181b;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-cad {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline range scrubber (no default bulbous browser look) */
+.cad-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: #c7c2b7;
+  outline: none;
+  cursor: pointer;
+}
+
+.cad-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 14px;
+  border-radius: 1px;
+  background: #18181b;
+  cursor: pointer;
+}
+
+.cad-scrubber::-moz-range-thumb {
+  width: 8px;
+  height: 14px;
+  border: none;
+  border-radius: 1px;
+  background: #18181b;
+  cursor: pointer;
+}
+
+/* Multi-layer Liquid Glass optical surfaces */
+.liquid-glass-header {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(246, 245, 241, 0.64) 48%,
+    rgba(235, 233, 227, 0.60) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow:
+    0 8px 32px rgba(24, 24, 27, 0.08),
+    0 1px 3px rgba(24, 24, 27, 0.06),
+    inset 0 2px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.liquid-glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(249, 248, 244, 0.72) 55%,
+    rgba(239, 237, 231, 0.68) 100%
+  );
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    0 8px 28px rgba(24, 24, 27, 0.08),
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.liquid-glass-well {
+  background: rgba(24, 24, 27, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.liquid-glass-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(247, 246, 242, 0.88) 100%
+  );
+  color: #18181b;
+  box-shadow:
+    0 1px 3px rgba(24, 24, 27, 0.14),
+    0 0 0 0.5px rgba(24, 24, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.liquid-glass-select {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 242, 236, 0.60) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(24, 24, 27, 0.04);
+}
+
+.liquid-glass-select:hover {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(24, 24, 27, 0.18);
+}

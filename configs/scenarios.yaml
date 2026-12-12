@@ -1,0 +1,68 @@
+# Dynamic warehouse perturbation scenarios (S0-S4) and cell-change sweep fractions.
+
+invariants:
+  min_cost_multiplier: 1.0
+  require_start_goal_reachability: true
+  admissible_base_heuristic: manhattan
+
+cell_change_sweep: [0.01, 0.05, 0.10]
+
+scenarios:
+  S0:
+    name: static
+    description: "Static baseline warehouse map with unit traversal costs (COST_SCALE=2) and zero dynamic obstacles."
+    hard_block_fraction: 0.0
+    cost_cell_fraction: 0.0
+    cost_multiplier_min: 1.0
+    cost_multiplier_max: 1.0
+    hotspot_count: 0
+    moving_blocker_count: 0
+
+  S1:
+    name: blocked_aisles
+    description: "Dynamic hard aisle blockages caused by dropped pallets or maintenance barriers."
+    kind: blocked_aisles
+    affected_fractions: [0.01, 0.05, 0.10]
+    segment_lengths: [5, 10, 20]
+    events_per_episode_min: 1
+    events_per_episode_max: 5
+    cost_multiplier_min: 1.0
+    cost_multiplier_max: 1.0
+    ensure_connectivity: true
+
+  S2:
+    name: hotspots
+    description: "Rectangular congestion hotspots increasing traversal cost multipliers (>= 1.0) without hard blocking."
+    kind: hotspots
+    affected_fractions: [0.01, 0.05, 0.10]
+    multipliers: [1.5, 2.0, 4.0]
+    zone_min_side: 3
+    zone_max_side: 9
+    cost_multiplier_min: 1.5
+    cost_multiplier_max: 4.0
+    allow_relaxation: true
+
+  S3:
+    name: moving_blockers
+    description: "Random-walk moving robot/forklift blockers (j = 5..20) leaving previously occupied cells at base cost."
+    kind: moving_blockers
+    affected_fractions: [0.01, 0.05, 0.10]
+    moving_blockers_min: 5
+    moving_blockers_max: 20
+    walk_steps: 8
+    cost_multiplier_min: 1.0
+    cost_multiplier_max: 2.0
+    ensure_connectivity: true
+
+  S4:
+    name: mixed
+    description: "Combined dynamic disruptions (S1 blocked aisles + S2 congestion hotspots + S3 moving blockers)."
+    kind: mixed
+    affected_fractions: [0.01, 0.05, 0.10]
+    component_weights:
+      blocked_aisles: 0.35
+      hotspots: 0.40
+      moving_blockers: 0.25
+    cost_multiplier_min: 1.0
+    cost_multiplier_max: 4.0
+    ensure_connectivity: true

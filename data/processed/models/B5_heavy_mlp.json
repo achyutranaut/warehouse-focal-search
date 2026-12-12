@@ -1,0 +1,32 @@
+{
+  "export_parity_diff": 5.663211055662032e-07,
+  "hidden_sizes": [
+    256,
+    256,
+    256
+  ],
+  "model_family": "HeavyMLP",
+  "n_features": 10,
+  "name": "B5_heavy_mlp",
+  "num_layers": 4,
+  "numpy_us": 16.69585,
+  "ood_metrics": {
+    "eps_q95": 25.86080163186492,
+    "mae": 10.71186345055242,
+    "mean_rel_err_pct": 7.513016627731282,
+    "median_rel_err_pct": 5.6774953184731345,
+    "rmse": 13.518634443196271
+  },
+  "python_us": 4842.9778,
+  "residual_mode": true,
+  "selected_backend": "numpy",
+  "train_split": "train_dynamic",
+  "val_metrics": {
+    "eps_q95": 12.1750556202708,
+    "eps_q95_abs": 16.550109426992073,
+    "mae": 5.378555307285245,
+    "mean_rel_err_pct": 7.440319475934661,
+    "median_rel_err_pct": 5.07616418194716,
+    "rmse": 7.847336969009189
+  }
+}

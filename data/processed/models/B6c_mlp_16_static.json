@@ -1,0 +1,27 @@
+{
+  "export_parity_diff": 3.065503477728271e-07,
+  "hidden_dim": 16,
+  "model_family": "ShallowMLP",
+  "n_features": 10,
+  "name": "B6c_mlp_16_static",
+  "numpy_us": 3.2760499999999997,
+  "ood_metrics": {
+    "eps_q95": 4.115992490102295,
+    "mae": 4.959776487827513,
+    "mean_rel_err_pct": 4.103535607435659,
+    "median_rel_err_pct": 1.508940928229812,
+    "rmse": 9.057522445575396
+  },
+  "python_us": 4.84375,
+  "residual_mode": true,
+  "selected_backend": "numpy",
+  "train_split": "train_static",
+  "val_metrics": {
+    "eps_q95": 2.4888022123418305,
+    "eps_q95_abs": 18.805471099979304,
+    "mae": 4.731148007021321,
+    "mean_rel_err_pct": 6.662527974523695,
+    "median_rel_err_pct": 3.1050565456523245,
+    "rmse": 8.695075236287522
+  }
+}

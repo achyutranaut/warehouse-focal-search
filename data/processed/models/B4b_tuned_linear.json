@@ -1,0 +1,31 @@
+{
+  "bias_offset": 2.0,
+  "export_parity_diff": 0.0,
+  "model_family": "LinearModel",
+  "n_features": 10,
+  "name": "B4b_tuned_linear",
+  "numpy_us": 1.5208249999999999,
+  "ood_metrics": {
+    "eps_q95": 9.840000000000003,
+    "mae": 6.19894825417638,
+    "mean_rel_err_pct": 5.332811995202949,
+    "median_rel_err_pct": 3.4561379310344877,
+    "rmse": 8.891113346219965
+  },
+  "python_us": 0.583325,
+  "residual_mode": true,
+  "selected_backend": "python",
+  "train_split": "set_b_val_only",
+  "val_metrics": {
+    "eps_q95": 7.200000000000003,
+    "eps_q95_abs": 14.579999999999998,
+    "mae": 5.456991514247069,
+    "mean_rel_err_pct": 8.4433802525849,
+    "median_rel_err_pct": 5.647058823529417,
+    "rmse": 7.844540112328924
+  },
+  "w_la_cong": 4.0,
+  "w_la_obs": 4.0,
+  "w_local_cong": 0.0,
+  "w_local_obs": 8.0
+}

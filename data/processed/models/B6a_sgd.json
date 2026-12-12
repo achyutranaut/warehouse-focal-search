@@ -1,0 +1,27 @@
+{
+  "alpha": 0.01,
+  "export_parity_diff": 1.4210854715202004e-14,
+  "model_family": "LinearModel",
+  "n_features": 10,
+  "name": "B6a_sgd",
+  "numpy_us": 1.503125,
+  "ood_metrics": {
+    "eps_q95": 16.9045709902512,
+    "mae": 9.126238365053972,
+    "mean_rel_err_pct": 6.831397191772664,
+    "median_rel_err_pct": 4.707670044659663,
+    "rmse": 10.981058024359799
+  },
+  "python_us": 0.5771000000000001,
+  "residual_mode": true,
+  "selected_backend": "python",
+  "train_split": "train_dynamic",
+  "val_metrics": {
+    "eps_q95": 9.821628098340474,
+    "eps_q95_abs": 13.66873540240728,
+    "mae": 5.915968688790274,
+    "mean_rel_err_pct": 8.496749541672001,
+    "median_rel_err_pct": 6.211300408153221,
+    "rmse": 8.057262309736167
+  }
+}

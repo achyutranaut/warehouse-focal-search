@@ -1,0 +1,98 @@
+[
+  {
+    "planner": "B4b_Tuned",
+    "queries": 90,
+    "med_total_ms": 1.1550835,
+    "med_search_only_ms": 0.4104585,
+    "med_feature_ms": 0.5849799999999999,
+    "med_model_inference_ms": 0.1573325,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 13.620876759126071,
+    "combined_overhead_share_pct": 64.2648345336073,
+    "med_inference_calls": 228.0
+  },
+  {
+    "planner": "B5_HeavyMLP",
+    "queries": 90,
+    "med_total_ms": 5.334020499999999,
+    "med_search_only_ms": 0.481479,
+    "med_feature_ms": 0.8977295000000001,
+    "med_model_inference_ms": 3.962083,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 74.27948580250114,
+    "combined_overhead_share_pct": 91.10974545373422,
+    "med_inference_calls": 237.5
+  },
+  {
+    "planner": "B5_Batch",
+    "queries": 90,
+    "med_total_ms": 4.824332999999999,
+    "med_search_only_ms": 0.5359165,
+    "med_feature_ms": 0.8896460000000002,
+    "med_model_inference_ms": 3.5308330000000003,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 73.18800339860455,
+    "combined_overhead_share_pct": 91.62881169272521,
+    "med_inference_calls": 237.5
+  },
+  {
+    "planner": "B6a_Ridge",
+    "queries": 90,
+    "med_total_ms": 1.1252084999999998,
+    "med_search_only_ms": 0.394938,
+    "med_feature_ms": 0.5628550000000001,
+    "med_model_inference_ms": 0.15733400000000003,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 13.982652992756458,
+    "combined_overhead_share_pct": 64.00493775153674,
+    "med_inference_calls": 224.0
+  },
+  {
+    "planner": "B6a_SGD",
+    "queries": 90,
+    "med_total_ms": 1.0820210000000001,
+    "med_search_only_ms": 0.3812495,
+    "med_feature_ms": 0.5572085,
+    "med_model_inference_ms": 0.14177150000000002,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 13.102472133165623,
+    "combined_overhead_share_pct": 64.59948559223896,
+    "med_inference_calls": 216.5
+  },
+  {
+    "planner": "B6b_LinSVR",
+    "queries": 90,
+    "med_total_ms": 1.211729,
+    "med_search_only_ms": 0.45231299999999997,
+    "med_feature_ms": 0.5991249999999999,
+    "med_model_inference_ms": 0.1650825,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 13.62371454343339,
+    "combined_overhead_share_pct": 63.067525824668714,
+    "med_inference_calls": 238.0
+  },
+  {
+    "planner": "B6c_MLP16",
+    "queries": 90,
+    "med_total_ms": 1.8657915,
+    "med_search_only_ms": 0.4289585,
+    "med_feature_ms": 0.6134170000000001,
+    "med_model_inference_ms": 0.8025625,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 43.014586570900335,
+    "combined_overhead_share_pct": 75.89162561840378,
+    "med_inference_calls": 231.0
+  },
+  {
+    "planner": "RBF_SVR",
+    "queries": 90,
+    "med_total_ms": 17.597604,
+    "med_search_only_ms": 0.437729,
+    "med_feature_ms": 0.590895999999999,
+    "med_model_inference_ms": 16.395063,
+    "med_preproc_ms": 0.360479,
+    "model_inference_share_pct": 93.16645038722316,
+    "combined_overhead_share_pct": 96.52427114509453,
+    "med_inference_calls": 217.0
+  }
+]

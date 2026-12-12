@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{2-run/3-pass replay profiler decomposition isolating search, features, and model inference.}
+\label{tab:replay_profile}
+\begin{tabular}{lrrrrrr}
+\hline
+Planner & Total ms & Search ms & Feat ms & Inf ms & Inf \% & Preproc ms \\
+\hline
+B4b\_Tuned & 1.155 & 0.410 & 0.585 & 0.157 & 13.6\% & 0.360 \\
+B5\_HeavyMLP & 5.334 & 0.481 & 0.898 & 3.962 & 74.3\% & 0.360 \\
+B5\_Batch & 4.824 & 0.536 & 0.890 & 3.531 & 73.2\% & 0.360 \\
+B6a\_Ridge & 1.125 & 0.395 & 0.563 & 0.157 & 14.0\% & 0.360 \\
+B6a\_SGD & 1.082 & 0.381 & 0.557 & 0.142 & 13.1\% & 0.360 \\
+B6b\_LinSVR & 1.212 & 0.452 & 0.599 & 0.165 & 13.6\% & 0.360 \\
+B6c\_MLP16 & 1.866 & 0.429 & 0.613 & 0.803 & 43.0\% & 0.360 \\
+RBF\_SVR & 17.598 & 0.438 & 0.591 & 16.395 & 93.2\% & 0.360 \\
+\hline
+\end{tabular}
+\end{table}

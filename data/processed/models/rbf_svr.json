@@ -1,0 +1,31 @@
+{
+  "C": 10.0,
+  "export_parity_diff": 1.1510792319313623e-12,
+  "gamma": 0.1,
+  "gamma_arg": "0.1",
+  "model_family": "RBFSVR",
+  "n_features": 10,
+  "n_sv": 3697,
+  "name": "rbf_svr",
+  "numpy_us": 76.3,
+  "ood_metrics": {
+    "eps_q95": 14.341944451218964,
+    "mae": 8.609521470806992,
+    "mean_rel_err_pct": 7.002038109863402,
+    "median_rel_err_pct": 4.756821746935204,
+    "rmse": 10.413015555899719
+  },
+  "python_us": 2544.2138666666665,
+  "residual_mode": true,
+  "selected_backend": "numpy",
+  "train_samples_used": 4000,
+  "train_split": "train_dynamic",
+  "val_metrics": {
+    "eps_q95": 8.427535132419463,
+    "eps_q95_abs": 15.953406333412598,
+    "mae": 4.537806851551731,
+    "mean_rel_err_pct": 5.8889261572418246,
+    "median_rel_err_pct": 3.4261046096722447,
+    "rmse": 7.588649030836575
+  }
+}

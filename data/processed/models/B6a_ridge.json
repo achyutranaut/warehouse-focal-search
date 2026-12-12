@@ -1,0 +1,27 @@
+{
+  "alpha": 100.0,
+  "export_parity_diff": 1.4210854715202004e-14,
+  "model_family": "LinearModel",
+  "n_features": 10,
+  "name": "B6a_ridge",
+  "numpy_us": 1.483325,
+  "ood_metrics": {
+    "eps_q95": 18.67738600186253,
+    "mae": 10.053823760291353,
+    "mean_rel_err_pct": 7.367262943395214,
+    "median_rel_err_pct": 5.4897875144181505,
+    "rmse": 11.942599946555251
+  },
+  "python_us": 0.58125,
+  "residual_mode": true,
+  "selected_backend": "python",
+  "train_split": "train_dynamic",
+  "val_metrics": {
+    "eps_q95": 10.738306242694097,
+    "eps_q95_abs": 14.073910381970785,
+    "mae": 6.105949279075264,
+    "mean_rel_err_pct": 8.54063828866998,
+    "median_rel_err_pct": 6.497084269405452,
+    "rmse": 8.19205631921919
+  }
+}

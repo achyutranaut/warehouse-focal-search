@@ -1,0 +1,13 @@
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+torch>=2.2
+pygame>=2.5
+matplotlib>=3.8
+pyyaml>=6.0
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+
+[dev]
+pytest>=8.0

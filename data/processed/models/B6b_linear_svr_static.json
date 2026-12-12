@@ -1,0 +1,28 @@
+{
+  "C": 1.0,
+  "epsilon": 0.1,
+  "export_parity_diff": 7.105427357601002e-15,
+  "model_family": "LinearModel",
+  "n_features": 10,
+  "name": "B6b_linear_svr_static",
+  "numpy_us": 1.5146,
+  "ood_metrics": {
+    "eps_q95": 2.332713185237555,
+    "mae": 5.255752479091193,
+    "mean_rel_err_pct": 4.08957546229318,
+    "median_rel_err_pct": 1.5878285517468673,
+    "rmse": 9.691189756702233
+  },
+  "python_us": 0.58545,
+  "residual_mode": true,
+  "selected_backend": "python",
+  "train_split": "train_static",
+  "val_metrics": {
+    "eps_q95": 1.6605728896207907,
+    "eps_q95_abs": 19.509562154923767,
+    "mae": 5.010351078593401,
+    "mean_rel_err_pct": 7.014407308338211,
+    "median_rel_err_pct": 3.4482758620689653,
+    "rmse": 9.12228565955624
+  }
+}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Model family ablation comparing linear runners, shallow MLPs, RBF SVR, and Heavy MLP.}
+\label{tab:model_ablations}
+\begin{tabular}{lrrrrrrr}
+\hline
+Model & Backend & N\_SV & OOD Med\% & Med Exp & Med ms & p95 ms & Med C/C* \\
+\hline
+B6a\_ridge & python & - & 5.49\% & 122.0 & 1.060 & 2.494 & 1.0000 \\
+B6a\_sgd & python & - & 4.71\% & 121.0 & 1.052 & 2.710 & 1.0000 \\
+B6b\_linear\_svr & python & - & 2.43\% & 133.0 & 1.187 & 2.506 & 1.0066 \\
+B6c\_mlp\_8 & python & - & 5.88\% & 111.5 & 1.492 & 3.575 & 1.0065 \\
+B6c\_mlp\_16 & numpy & - & 8.40\% & 126.0 & 1.766 & 4.061 & 1.0343 \\
+B6c\_mlp\_32 & numpy & - & 8.11\% & 123.5 & 1.822 & 4.133 & 1.0367 \\
+rbf\_svr & numpy & 3697 & 4.76\% & 121.0 & 18.449 & 37.933 & 1.0122 \\
+B5\_heavy\_mlp & numpy & - & 5.68\% & 133.5 & 5.940 & 19.422 & 1.0350 \\
+\hline
+\end{tabular}
+\end{table}
